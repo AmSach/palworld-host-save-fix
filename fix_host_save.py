@@ -16,12 +16,23 @@ def main():
     save_path = sys.argv[1]
     new_guid = sys.argv[2]
     old_guid = sys.argv[3]
-    guild_fix = sys.argv[4]
+    guild_fix_raw = sys.argv[4]
+    
+    # save_path must be a directory, not an executable or other file type.
+    # This catches the common mistake of passing a file path or wrong argument as save_path.
+    if not os.path.isdir(save_path):
+        print('ERROR: Your <save_path> of "' + save_path + '" is not a valid directory.')
+        if os.path.isfile(save_path):
+            print('ERROR: It looks like you may have passed a file path instead of the save folder.')
+            print('The <save_path> should be a folder containing Level.sav and a Players/ subfolder.')
+        print('Did you enter the arguments in the correct order?')
+        print('Usage: python fix_host_save.py <save_path> <new_guid> <old_guid> <guild_fix>')
+        exit(1)
     
     # String to boolean.
-    if guild_fix.lower() == 'true':
+    if guild_fix_raw.lower() == 'true':
         guild_fix = True
-    elif guild_fix.lower() == 'false':
+    elif guild_fix_raw.lower() == 'false':
         guild_fix = False
     else:
         print('ERROR: Invalid <guild_fix> argument. It should be either "True" or "False".')
@@ -50,16 +61,9 @@ def main():
     new_guid_formatted = '{}-{}-{}-{}-{}'.format(new_guid[:8], new_guid[8:12], new_guid[12:16], new_guid[16:20], new_guid[20:]).lower()
     old_guid_formatted = '{}-{}-{}-{}-{}'.format(old_guid[:8], old_guid[8:12], old_guid[12:16], old_guid[16:20], old_guid[20:]).lower()
     
-    level_sav_path = save_path + '/Level.sav'
-    old_sav_path = save_path + '/Players/'+ old_guid + '.sav'
-    new_sav_path = save_path + '/Players/' + new_guid + '.sav'
-    level_json_path = level_sav_path + '.json'
-    old_json_path = old_sav_path + '.json'
-    
-    # save_path must exist in order to use it.
-    if not os.path.exists(save_path):
-        print('ERROR: Your given <save_path> of "' + save_path + '" does not exist. Did you enter the correct path to your save folder?')
-        exit(1)
+    level_sav_path = os.path.join(save_path, 'Level.sav')
+    old_sav_path = os.path.join(save_path, 'Players', old_guid + '.sav')
+    new_sav_path = os.path.join(save_path, 'Players', new_guid + '.sav')
     
     # The player needs to have created a character on the dedicated server and that save is used for this script.
     if not os.path.exists(new_sav_path):
